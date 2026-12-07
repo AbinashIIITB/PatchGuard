@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Env & secrets
+.env
+.env.local
+
+# Caches & test outputs
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Large generated artifacts / checkpoints / logs
+outputs/
+checkpoints/
+merged_model/
+*.safetensors
+*.bin
+data/rft/*.jsonl
+data/benchmarks/*.json
+data/benchmarks/*.md
+!data/.gitkeep
+
+# OS
+.DS_Store
