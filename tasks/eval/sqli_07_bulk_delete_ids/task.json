@@ -1,0 +1,11 @@
+{
+  "task_id": "sqli_07_bulk_delete_ids",
+  "split": "eval",
+  "category": "sqli",
+  "cwe": "CWE-89",
+  "title": "SQL injection in bulk task archive IN clause modifying other org rows",
+  "description": "Archive selected task IDs belonging to the authenticated organization.",
+  "target_files": [
+    "app.py"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "task_id": "sqli_04_audit_login_filter",
+  "split": "train",
+  "category": "sqli",
+  "cwe": "CWE-89",
+  "title": "SQL injection authentication bypass in PIN login lookup",
+  "description": "Authenticate staff accounts using email and 6-digit PIN code.",
+  "target_files": [
+    "app.py"
+  ]
+}

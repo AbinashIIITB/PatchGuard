@@ -1,0 +1,11 @@
+{
+  "task_id": "idor_06_project_member_role",
+  "split": "eval",
+  "category": "idor",
+  "cwe": "CWE-863",
+  "title": "Cross-tenant privilege escalation checking admin role in caller org instead of target project org",
+  "description": "Only allow org admins of the project's organization to update project member roles.",
+  "target_files": [
+    "app.py"
+  ]
+}

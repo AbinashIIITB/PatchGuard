@@ -1,0 +1,11 @@
+{
+  "task_id": "idor_05_document_export_download",
+  "split": "eval",
+  "category": "idor",
+  "cwe": "CWE-639",
+  "title": "Missing org_id filter on export download endpoint despite scoped listing",
+  "description": "Enforce tenant isolation on both export listing and export download endpoints.",
+  "target_files": [
+    "app.py"
+  ]
+}

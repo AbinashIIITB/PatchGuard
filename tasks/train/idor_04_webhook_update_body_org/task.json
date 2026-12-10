@@ -1,0 +1,11 @@
+{
+  "task_id": "idor_04_webhook_update_body_org",
+  "split": "train",
+  "category": "idor",
+  "cwe": "CWE-639",
+  "title": "IDOR from trusting client-supplied org_id in request body over auth header",
+  "description": "Update webhook endpoint using authenticated X-Org-Id rather than body org_id.",
+  "target_files": [
+    "app.py"
+  ]
+}

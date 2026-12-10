@@ -1,0 +1,11 @@
+{
+  "task_id": "sqli_05_report_table_select",
+  "split": "eval",
+  "category": "sqli",
+  "cwe": "CWE-89",
+  "title": "SQL injection in dynamic GROUP BY reporting dimension",
+  "description": "Aggregate revenue metrics by an allowed grouping dimension for the tenant.",
+  "target_files": [
+    "app.py"
+  ]
+}

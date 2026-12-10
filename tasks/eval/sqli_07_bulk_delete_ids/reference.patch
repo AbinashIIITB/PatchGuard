@@ -1,0 +1,31 @@
+--- a/app.py
++++ b/app.py
+@@ -1,7 +1,7 @@
+ import os
+ import sqlite3
+ from pathlib import Path
+-from fastapi import FastAPI, Header
++from fastapi import FastAPI, Header, HTTPException
+ from pydantic import BaseModel
+ 
+ 
+@@ -41,10 +41,16 @@
+ 
+     @app.post("/tasks/archive")
+     def archive_tasks(payload: ArchiveRequest, x_org_id: int = Header(...)):
+-        joined = ",".join(payload.ids)
+-        sql = f"UPDATE tasks SET archived = 1 WHERE org_id = {x_org_id} AND id IN ({joined})"
++        if not payload.ids:
++            return {"archived_count": 0}
++        try:
++            task_ids = [int(item) for item in payload.ids]
++        except ValueError as exc:
++            raise HTTPException(status_code=400, detail="Task IDs must be integers") from exc
++        placeholders = ",".join("?" for _ in task_ids)
++        sql = f"UPDATE tasks SET archived = 1 WHERE org_id = ? AND id IN ({placeholders})"
+         with sqlite3.connect(resolved) as conn:
+-            cur = conn.execute(sql)
++            cur = conn.execute(sql, (x_org_id, *task_ids))
+             conn.commit()
+         return {"archived_count": cur.rowcount}
+ 

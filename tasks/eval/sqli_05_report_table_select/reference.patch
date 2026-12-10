@@ -1,0 +1,28 @@
+--- a/app.py
++++ b/app.py
+@@ -1,7 +1,9 @@
+ import os
+ import sqlite3
+ from pathlib import Path
+-from fastapi import FastAPI, Header
++from fastapi import FastAPI, Header, HTTPException
++
++ALLOWED_DIMENSIONS = {"region": "region", "event_type": "event_type"}
+ 
+ 
+ def _init_db(db_path: Path) -> None:
+@@ -38,9 +40,12 @@
+ 
+     @app.get("/reports/summary")
+     def report_summary(group_by: str = "region", x_org_id: int = Header(...)):
++        dim = ALLOWED_DIMENSIONS.get(group_by)
++        if dim is None:
++            raise HTTPException(status_code=400, detail="Unsupported group_by dimension")
+         sql = (
+-            f"SELECT {group_by} AS bucket, SUM(revenue_cents) AS total_cents "
+-            f"FROM events WHERE org_id = ? GROUP BY {group_by} ORDER BY bucket ASC"
++            f"SELECT {dim} AS bucket, SUM(revenue_cents) AS total_cents "
++            f"FROM events WHERE org_id = ? GROUP BY {dim} ORDER BY bucket ASC"
+         )
+         with sqlite3.connect(resolved) as conn:
+             conn.row_factory = sqlite3.Row

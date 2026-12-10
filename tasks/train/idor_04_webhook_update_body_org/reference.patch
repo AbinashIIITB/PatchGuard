@@ -1,0 +1,20 @@
+--- a/app.py
++++ b/app.py
+@@ -6,7 +6,7 @@
+ 
+ 
+ class WebhookUpdate(BaseModel):
+-    org_id: int
++    org_id: int | None = None
+     target_url: str
+ 
+ 
+@@ -31,7 +31,7 @@
+         with sqlite3.connect(resolved) as conn:
+             cur = conn.execute(
+                 "UPDATE webhooks SET target_url = ? WHERE id = ? AND org_id = ?",
+-                (payload.target_url, webhook_id, payload.org_id),
++                (payload.target_url, webhook_id, x_org_id),
+             )
+             conn.commit()
+         if cur.rowcount == 0:

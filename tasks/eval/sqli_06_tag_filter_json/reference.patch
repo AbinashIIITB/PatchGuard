@@ -1,0 +1,20 @@
+--- a/app.py
++++ b/app.py
+@@ -36,13 +36,15 @@
+ 
+     @app.get("/articles")
+     def list_articles(tag: str = Query(..., min_length=1), x_org_id: int = Header(...)):
++        escaped = tag.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
++        pattern = f'%"{escaped}"%'
+         sql = (
+             "SELECT id, title, tags_json FROM articles "
+-            + f"""WHERE org_id = ? AND is_private = 0 AND tags_json LIKE '%"{tag}"%'"""
++            "WHERE org_id = ? AND is_private = 0 AND tags_json LIKE ? ESCAPE '\\'"
+         )
+         with sqlite3.connect(resolved) as conn:
+             conn.row_factory = sqlite3.Row
+-            rows = conn.execute(sql, (x_org_id,)).fetchall()
++            rows = conn.execute(sql, (x_org_id, pattern)).fetchall()
+         return {"articles": [dict(r) for r in rows]}
+ 
+     return app

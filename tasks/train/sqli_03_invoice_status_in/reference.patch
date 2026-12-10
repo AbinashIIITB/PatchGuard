@@ -1,0 +1,31 @@
+--- a/app.py
++++ b/app.py
+@@ -1,7 +1,9 @@
+ import os
+ import sqlite3
+ from pathlib import Path
+-from fastapi import FastAPI, Header, Query
++from fastapi import FastAPI, Header, HTTPException, Query
++
++VALID_STATUSES = {"paid", "open", "draft", "void"}
+ 
+ 
+ def _init_db(db_path: Path) -> None:
+@@ -37,11 +39,14 @@
+ 
+     @app.get("/invoices")
+     def filter_invoices(statuses: str = Query("paid,open"), x_org_id: int = Header(...)):
+-        quoted = ", ".join(f"'{s.strip()}'" for s in statuses.split(",") if s.strip())
+-        sql = f"SELECT id, number, amount_cents, status FROM invoices WHERE org_id = {x_org_id} AND status IN ({quoted})"
++        parsed = [s.strip() for s in statuses.split(",") if s.strip()]
++        if not parsed or any(s not in VALID_STATUSES for s in parsed):
++            raise HTTPException(status_code=400, detail="Invalid status filter")
++        placeholders = ", ".join("?" for _ in parsed)
++        sql = f"SELECT id, number, amount_cents, status FROM invoices WHERE org_id = ? AND status IN ({placeholders})"
+         with sqlite3.connect(resolved) as conn:
+             conn.row_factory = sqlite3.Row
+-            rows = conn.execute(sql).fetchall()
++            rows = conn.execute(sql, (x_org_id, *parsed)).fetchall()
+         return {"invoices": [dict(r) for r in rows]}
+ 
+     return app

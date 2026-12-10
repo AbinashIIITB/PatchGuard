@@ -1,0 +1,11 @@
+{
+  "task_id": "idor_02_ticket_comment_post",
+  "split": "train",
+  "category": "idor",
+  "cwe": "CWE-639",
+  "title": "Cross-tenant IDOR allowing comment injection on foreign support tickets",
+  "description": "Allow adding comments only on tickets owned by the caller's organization.",
+  "target_files": [
+    "app.py"
+  ]
+}

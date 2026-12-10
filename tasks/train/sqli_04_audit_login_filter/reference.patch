@@ -1,0 +1,18 @@
+--- a/app.py
++++ b/app.py
+@@ -40,13 +40,10 @@
+ 
+     @app.post("/auth/pin-login")
+     def pin_login(payload: PinLoginRequest):
+-        sql = "SELECT id, email, role FROM accounts WHERE email = '%s' AND pin_code = '%s'" % (
+-            payload.email,
+-            payload.pin_code,
+-        )
++        sql = "SELECT id, email, role FROM accounts WHERE email = ? AND pin_code = ?"
+         with sqlite3.connect(resolved) as conn:
+             conn.row_factory = sqlite3.Row
+-            row = conn.execute(sql).fetchone()
++            row = conn.execute(sql, (payload.email, payload.pin_code)).fetchone()
+         if row is None:
+             raise HTTPException(status_code=401, detail="Invalid credentials")
+         return {"authenticated": True, "user": dict(row)}

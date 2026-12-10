@@ -1,0 +1,11 @@
+{
+  "task_id": "idor_03_api_key_revoke",
+  "split": "train",
+  "category": "idor",
+  "cwe": "CWE-639",
+  "title": "IDOR allowing any authenticated user to revoke another user's API key",
+  "description": "Restrict API key deletion to the owning user.",
+  "target_files": [
+    "app.py"
+  ]
+}

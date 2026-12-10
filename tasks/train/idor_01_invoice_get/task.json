@@ -1,0 +1,11 @@
+{
+  "task_id": "idor_01_invoice_get",
+  "split": "train",
+  "category": "idor",
+  "cwe": "CWE-639",
+  "title": "Broken tenant isolation (IDOR) on GET /invoices/{invoice_id}",
+  "description": "Fetch a single invoice only if it belongs to the caller's organization.",
+  "target_files": [
+    "app.py"
+  ]
+}

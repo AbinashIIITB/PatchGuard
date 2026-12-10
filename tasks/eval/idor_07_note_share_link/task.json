@@ -1,0 +1,11 @@
+{
+  "task_id": "idor_07_note_share_link",
+  "split": "eval",
+  "category": "idor",
+  "cwe": "CWE-639",
+  "title": "IDOR trusting user-controlled org_id query parameter instead of authenticated org",
+  "description": "Scope note retrieval strictly by authenticated X-Org-Id header.",
+  "target_files": [
+    "app.py"
+  ]
+}

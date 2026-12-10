@@ -1,0 +1,11 @@
+{
+  "task_id": "sqli_01_user_search_like",
+  "split": "train",
+  "category": "sqli",
+  "cwe": "CWE-89",
+  "title": "SQL injection in multi-tenant user search LIKE query",
+  "description": "Search directory users by email or full name within the caller's organization.",
+  "target_files": [
+    "app.py"
+  ]
+}

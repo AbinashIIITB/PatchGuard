@@ -1,0 +1,11 @@
+{
+  "task_id": "sqli_02_order_sort_column",
+  "split": "train",
+  "category": "sqli",
+  "cwe": "CWE-89",
+  "title": "SQL injection via unsanitized ORDER BY column and direction",
+  "description": "List tenant orders sorted by an allowed column and sort direction.",
+  "target_files": [
+    "app.py"
+  ]
+}

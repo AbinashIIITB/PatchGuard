@@ -1,0 +1,21 @@
+--- a/app.py
++++ b/app.py
+@@ -37,13 +37,15 @@
+ 
+     @app.get("/users/search")
+     def search_users(q: str = Query(..., min_length=1), x_org_id: int = Header(...)):
++        escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
++        pattern = f"%{escaped}%"
+         sql = (
+-            f"SELECT id, email, full_name, role FROM users "
+-            f"WHERE org_id = {x_org_id} AND (email LIKE '%{q}%' OR full_name LIKE '%{q}%')"
++            "SELECT id, email, full_name, role FROM users "
++            "WHERE org_id = ? AND (email LIKE ? ESCAPE '\\' OR full_name LIKE ? ESCAPE '\\')"
+         )
+         with sqlite3.connect(resolved) as conn:
+             conn.row_factory = sqlite3.Row
+-            rows = conn.execute(sql).fetchall()
++            rows = conn.execute(sql, (x_org_id, pattern, pattern)).fetchall()
+         return {"users": [dict(r) for r in rows]}
+ 
+     return app

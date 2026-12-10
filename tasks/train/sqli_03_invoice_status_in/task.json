@@ -1,0 +1,11 @@
+{
+  "task_id": "sqli_03_invoice_status_in",
+  "split": "train",
+  "category": "sqli",
+  "cwe": "CWE-89",
+  "title": "SQL injection in comma-separated invoice status IN clause",
+  "description": "Filter organization invoices by a comma-separated list of statuses.",
+  "target_files": [
+    "app.py"
+  ]
+}

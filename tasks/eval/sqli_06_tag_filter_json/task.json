@@ -1,0 +1,11 @@
+{
+  "task_id": "sqli_06_tag_filter_json",
+  "split": "eval",
+  "category": "sqli",
+  "cwe": "CWE-89",
+  "title": "SQL injection in article tag substring filter exposing private posts",
+  "description": "Filter published knowledge-base articles by tag while hiding private articles.",
+  "target_files": [
+    "app.py"
+  ]
+}
