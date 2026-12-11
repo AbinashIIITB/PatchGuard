@@ -1,0 +1,11 @@
+{
+  "task_id": "mass_04_order_create_price",
+  "split": "eval",
+  "category": "mass_assignment",
+  "cwe": "CWE-915",
+  "title": "Mass assignment trusting client-supplied unit_price_cents and discount_pct on checkout",
+  "description": "Compute order total strictly from catalog unit price in DB, ignoring client price overrides.",
+  "target_files": [
+    "app.py"
+  ]
+}

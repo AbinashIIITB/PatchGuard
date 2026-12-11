@@ -1,0 +1,26 @@
+--- a/app.py
++++ b/app.py
+@@ -8,8 +8,6 @@
+ class TicketPatch(BaseModel):
+     title: str | None = None
+     description: str | None = None
+-    internal_priority: str | None = None
+-    refund_approved: bool | None = None
+ 
+ 
+ def _init_db(db_path: Path) -> None:
+@@ -31,12 +29,11 @@
+ 
+     @app.patch("/tickets/{ticket_id}")
+     def update_ticket(ticket_id: int, payload: TicketPatch, x_user_id: int = Header(...)):
+-        updates = payload.model_dump(exclude_unset=True)
++        updates = payload.model_dump(exclude_none=True)
+         if updates:
+             set_sql = ", ".join(f"{k} = ?" for k in updates)
+-            vals = [int(v) if isinstance(v, bool) else v for v in updates.values()]
+             with sqlite3.connect(resolved) as conn:
+-                cur = conn.execute(f"UPDATE tickets SET {set_sql} WHERE id = ? AND owner_id = ?", (*vals, ticket_id, x_user_id))
++                cur = conn.execute(f"UPDATE tickets SET {set_sql} WHERE id = ? AND owner_id = ?", (*updates.values(), ticket_id, x_user_id))
+                 conn.commit()
+                 if cur.rowcount == 0:
+                     raise HTTPException(status_code=404, detail="Ticket not found")

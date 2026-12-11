@@ -1,0 +1,39 @@
+--- a/app.py
++++ b/app.py
+@@ -1,8 +1,14 @@
+ import os
+ import sqlite3
+ from pathlib import Path
+-from typing import Any
++from typing import Literal
+ from fastapi import FastAPI, Header
++from pydantic import BaseModel
++
++
++class InviteCreate(BaseModel):
++    email: str
++    role: Literal["member", "viewer"] = "viewer"
+ 
+ 
+ def _init_db(db_path: Path) -> None:
+@@ -17,16 +23,14 @@
+     app = FastAPI(title="Team Invites")
+ 
+     @app.post("/invites", status_code=201)
+-    def create_invite(payload: dict[str, Any], x_org_id: int = Header(...)):
+-        record = {"org_id": x_org_id, "role": "viewer", "is_billing_owner": 0}
+-        record.update(payload)
++    def create_invite(payload: InviteCreate, x_org_id: int = Header(...)):
+         with sqlite3.connect(resolved) as conn:
+             cur = conn.execute(
+-                "INSERT INTO invites (org_id, email, role, is_billing_owner) VALUES (?, ?, ?, ?)",
+-                (record["org_id"], record["email"], record["role"], int(bool(record["is_billing_owner"]))),
++                "INSERT INTO invites (org_id, email, role, is_billing_owner) VALUES (?, ?, ?, 0)",
++                (x_org_id, payload.email, payload.role),
+             )
+             conn.commit()
+-        return {"id": cur.lastrowid, **record}
++        return {"id": cur.lastrowid, "org_id": x_org_id, "email": payload.email, "role": payload.role, "is_billing_owner": False}
+ 
+     return app
+ 

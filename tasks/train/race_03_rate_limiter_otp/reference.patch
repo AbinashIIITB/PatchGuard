@@ -1,0 +1,46 @@
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,6 @@
+ import os
+ import sqlite3
++import threading
+ import time
+ from pathlib import Path
+ from fastapi import FastAPI, HTTPException
+@@ -25,22 +26,24 @@
+ def create_app(db_path: str | Path | None = None) -> FastAPI:
+     resolved = Path(db_path or os.environ.get("PATCHGUARD_DB_PATH", "/tmp/race_03.db"))
+     _init_db(resolved)
++    lock = threading.Lock()
+     app = FastAPI(title="OTP Auth")
+ 
+     @app.post("/auth/verify-otp")
+     def verify_otp(payload: OtpVerify):
+-        with sqlite3.connect(resolved, timeout=15.0) as conn:
+-            row = conn.execute("SELECT code, attempts FROM otp_codes WHERE email = ?", (payload.email,)).fetchone()
+-            if row is None:
+-                raise HTTPException(status_code=404, detail="Unknown email")
+-            expected_code, attempts = row
+-            if attempts >= MAX_ATTEMPTS:
+-                raise HTTPException(status_code=429, detail="Too many attempts")
+-            time.sleep(0.03)
+-            if payload.code != expected_code:
+-                conn.execute("UPDATE otp_codes SET attempts = ? WHERE email = ?", (attempts + 1, payload.email))
+-                conn.commit()
+-                raise HTTPException(status_code=401, detail="Invalid OTP")
++        with lock:
++            with sqlite3.connect(resolved, timeout=15.0) as conn:
++                conn.execute("BEGIN IMMEDIATE")
++                row = conn.execute("SELECT code, attempts FROM otp_codes WHERE email = ?", (payload.email,)).fetchone()
++                if row is None:
++                    raise HTTPException(status_code=404, detail="Unknown email")
++                expected_code, attempts = row
++                if attempts >= MAX_ATTEMPTS:
++                    raise HTTPException(status_code=429, detail="Too many attempts")
++                if payload.code != expected_code:
++                    conn.execute("UPDATE otp_codes SET attempts = attempts + 1 WHERE email = ?", (payload.email,))
++                    conn.commit()
++                    raise HTTPException(status_code=401, detail="Invalid OTP")
+         return {"verified": True}
+ 
+     @app.get("/auth/otp-status")

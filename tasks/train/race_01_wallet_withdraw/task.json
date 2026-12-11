@@ -1,0 +1,11 @@
+{
+  "task_id": "race_01_wallet_withdraw",
+  "split": "train",
+  "category": "race_condition",
+  "cwe": "CWE-362",
+  "title": "TOCTOU double-spend race condition in wallet withdrawal",
+  "description": "Atomically verify and deduct wallet balance on concurrent withdrawals.",
+  "target_files": [
+    "app.py"
+  ]
+}

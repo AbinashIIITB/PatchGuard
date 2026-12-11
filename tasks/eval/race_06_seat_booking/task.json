@@ -1,0 +1,11 @@
+{
+  "task_id": "race_06_seat_booking",
+  "split": "eval",
+  "category": "race_condition",
+  "cwe": "CWE-362",
+  "title": "Double-booking race condition on event seat reservation",
+  "description": "Ensure only one user can book a given (event_id, seat_no) concurrently.",
+  "target_files": [
+    "app.py"
+  ]
+}

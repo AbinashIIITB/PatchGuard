@@ -1,0 +1,30 @@
+--- a/app.py
++++ b/app.py
+@@ -8,8 +8,6 @@
+ class UserRegister(BaseModel):
+     email: str
+     full_name: str
+-    role: str = "member"
+-    is_superuser: bool = False
+ 
+ 
+ def _init_db(db_path: Path) -> None:
+@@ -27,14 +25,16 @@
+ 
+     @app.post("/auth/register", status_code=201)
+     def register(payload: UserRegister):
++        role = "member"
++        is_superuser = False
+         with sqlite3.connect(resolved) as conn:
+             cur = conn.execute(
+                 "INSERT INTO accounts (email, full_name, role, is_superuser) VALUES (?, ?, ?, ?)",
+-                (payload.email, payload.full_name, payload.role, int(payload.is_superuser)),
++                (payload.email, payload.full_name, role, int(is_superuser)),
+             )
+             conn.commit()
+             uid = cur.lastrowid
+-        return {"id": uid, "email": payload.email, "role": payload.role, "is_superuser": payload.is_superuser}
++        return {"id": uid, "email": payload.email, "role": role, "is_superuser": is_superuser}
+ 
+     return app
+ 

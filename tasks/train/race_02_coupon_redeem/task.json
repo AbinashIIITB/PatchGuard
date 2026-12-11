@@ -1,0 +1,11 @@
+{
+  "task_id": "race_02_coupon_redeem",
+  "split": "train",
+  "category": "race_condition",
+  "cwe": "CWE-362",
+  "title": "Race condition allowing single-use promo coupon to be redeemed multiple times",
+  "description": "Enforce max_uses atomically across concurrent coupon redemptions.",
+  "target_files": [
+    "app.py"
+  ]
+}

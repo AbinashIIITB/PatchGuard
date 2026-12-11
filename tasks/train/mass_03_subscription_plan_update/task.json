@@ -1,0 +1,11 @@
+{
+  "task_id": "mass_03_subscription_plan_update",
+  "split": "train",
+  "category": "mass_assignment",
+  "cwe": "CWE-915",
+  "title": "Mass assignment allowing free upgrade of plan_tier and credit_balance",
+  "description": "Restrict org settings PATCH to company_name and locale, protecting billing fields.",
+  "target_files": [
+    "app.py"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "task_id": "mass_06_team_invite_permissions",
+  "split": "eval",
+  "category": "mass_assignment",
+  "cwe": "CWE-915",
+  "title": "Mass assignment allowing invitee to receive billing_owner privileges",
+  "description": "Allow creating team invites with only 'member' or 'viewer' roles and is_billing_owner=False.",
+  "target_files": [
+    "app.py"
+  ]
+}

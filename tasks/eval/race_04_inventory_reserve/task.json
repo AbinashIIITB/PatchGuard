@@ -1,0 +1,11 @@
+{
+  "task_id": "race_04_inventory_reserve",
+  "split": "eval",
+  "category": "race_condition",
+  "cwe": "CWE-362",
+  "title": "Inventory oversell race condition during concurrent stock reservations",
+  "description": "Prevent negative inventory when multiple threads reserve the same SKU.",
+  "target_files": [
+    "app.py"
+  ]
+}

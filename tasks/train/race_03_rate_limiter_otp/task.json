@@ -1,0 +1,11 @@
+{
+  "task_id": "race_03_rate_limiter_otp",
+  "split": "train",
+  "category": "race_condition",
+  "cwe": "CWE-362",
+  "title": "Race condition bypassing 5-attempt OTP brute-force rate limit",
+  "description": "Atomically track and enforce maximum OTP verification attempts.",
+  "target_files": [
+    "app.py"
+  ]
+}

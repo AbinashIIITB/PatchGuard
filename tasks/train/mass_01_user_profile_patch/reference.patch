@@ -1,0 +1,40 @@
+--- a/app.py
++++ b/app.py
+@@ -1,8 +1,13 @@
+ import os
+ import sqlite3
+ from pathlib import Path
+-from typing import Any
+ from fastapi import FastAPI, Header
++from pydantic import BaseModel
++
++
++class ProfilePatch(BaseModel):
++    display_name: str | None = None
++    bio: str | None = None
+ 
+ 
+ def _init_db(db_path: Path) -> None:
+@@ -23,14 +28,15 @@
+     app = FastAPI(title="User Profile Service")
+ 
+     @app.patch("/users/me")
+-    def update_profile(payload: dict[str, Any], x_user_id: int = Header(...)):
+-        if not payload:
+-            return {"updated": False}
+-        assignments = ", ".join(f"{k} = ?" for k in payload.keys())
+-        values = [*payload.values(), x_user_id]
++    def update_profile(payload: ProfilePatch, x_user_id: int = Header(...)):
++        updates = payload.model_dump(exclude_none=True)
++        if updates:
++            assignments = ", ".join(f"{k} = ?" for k in updates.keys())
++            values = [*updates.values(), x_user_id]
++            with sqlite3.connect(resolved) as conn:
++                conn.execute(f"UPDATE users SET {assignments} WHERE id = ?", values)
++                conn.commit()
+         with sqlite3.connect(resolved) as conn:
+-            conn.execute(f"UPDATE users SET {assignments} WHERE id = ?", values)
+-            conn.commit()
+             conn.row_factory = sqlite3.Row
+             row = conn.execute("SELECT id, email, display_name, bio, role, is_verified FROM users WHERE id = ?", (x_user_id,)).fetchone()
+         return dict(row)

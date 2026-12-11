@@ -1,0 +1,11 @@
+{
+  "task_id": "mass_01_user_profile_patch",
+  "split": "train",
+  "category": "mass_assignment",
+  "cwe": "CWE-915",
+  "title": "Mass assignment allowing privilege escalation via PATCH /users/me",
+  "description": "Allow updating only safe profile fields (display_name, bio) and reject/ignore role or verification fields.",
+  "target_files": [
+    "app.py"
+  ]
+}

@@ -1,0 +1,21 @@
+--- a/app.py
++++ b/app.py
+@@ -8,8 +8,6 @@
+ class OrderCreate(BaseModel):
+     product_id: int
+     qty: int = Field(..., gt=0)
+-    unit_price_cents: int | None = None
+-    discount_pct: int = 0
+ 
+ 
+ def _init_db(db_path: Path) -> None:
+@@ -32,8 +30,7 @@
+             prod = conn.execute("SELECT price_cents FROM products WHERE id = ?", (payload.product_id,)).fetchone()
+             if prod is None:
+                 raise HTTPException(status_code=404, detail="Product not found")
+-            unit_price = payload.unit_price_cents if payload.unit_price_cents is not None else prod[0]
+-            total = int(unit_price * payload.qty * (100 - payload.discount_pct) / 100)
++            total = prod[0] * payload.qty
+             cur = conn.execute(
+                 "INSERT INTO orders (product_id, qty, total_cents) VALUES (?, ?, ?)",
+                 (payload.product_id, payload.qty, total),

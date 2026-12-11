@@ -1,0 +1,11 @@
+{
+  "task_id": "mass_02_signup_role_field",
+  "split": "train",
+  "category": "mass_assignment",
+  "cwe": "CWE-915",
+  "title": "Mass assignment on user registration allowing self-assigned superuser role",
+  "description": "Always assign default role='member' and is_superuser=False on registration.",
+  "target_files": [
+    "app.py"
+  ]
+}

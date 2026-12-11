@@ -1,0 +1,11 @@
+{
+  "task_id": "race_05_idempotency_payout",
+  "split": "eval",
+  "category": "race_condition",
+  "cwe": "CWE-362",
+  "title": "Duplicate payout creation due to non-atomic Idempotency-Key check",
+  "description": "Guarantee at-most-once payout execution for concurrent retries sharing an Idempotency-Key.",
+  "target_files": [
+    "app.py"
+  ]
+}

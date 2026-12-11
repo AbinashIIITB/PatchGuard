@@ -1,0 +1,46 @@
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,6 @@
+ import os
+ import sqlite3
++import threading
+ import time
+ from pathlib import Path
+ from fastapi import FastAPI, HTTPException
+@@ -22,21 +23,25 @@
+ def create_app(db_path: str | Path | None = None) -> FastAPI:
+     resolved = Path(db_path or os.environ.get("PATCHGUARD_DB_PATH", "/tmp/race_04.db"))
+     _init_db(resolved)
++    lock = threading.Lock()
+     app = FastAPI(title="Inventory Service")
+ 
+     @app.post("/items/{item_id}/reserve")
+     def reserve_item(item_id: int, payload: ReserveRequest):
+-        with sqlite3.connect(resolved, timeout=15.0) as conn:
+-            row = conn.execute("SELECT stock FROM items WHERE id = ?", (item_id,)).fetchone()
+-            if row is None:
+-                raise HTTPException(status_code=404, detail="Item not found")
+-            stock = row[0]
+-            if stock < payload.qty:
+-                raise HTTPException(status_code=409, detail="Out of stock")
+-            time.sleep(0.03)
+-            new_stock = stock - payload.qty
+-            conn.execute("UPDATE items SET stock = ? WHERE id = ?", (new_stock, item_id))
+-            conn.commit()
++        with lock:
++            with sqlite3.connect(resolved, timeout=15.0) as conn:
++                conn.execute("BEGIN IMMEDIATE")
++                row = conn.execute("SELECT stock FROM items WHERE id = ?", (item_id,)).fetchone()
++                if row is None:
++                    raise HTTPException(status_code=404, detail="Item not found")
++                cur = conn.execute(
++                    "UPDATE items SET stock = stock - ? WHERE id = ? AND stock >= ?",
++                    (payload.qty, item_id, payload.qty),
++                )
++                if cur.rowcount == 0:
++                    raise HTTPException(status_code=409, detail="Out of stock")
++                new_stock = conn.execute("SELECT stock FROM items WHERE id = ?", (item_id,)).fetchone()[0]
++                conn.commit()
+         return {"item_id": item_id, "remaining_stock": new_stock}
+ 
+     @app.get("/items/{item_id}")

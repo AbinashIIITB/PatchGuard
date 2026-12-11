@@ -1,0 +1,20 @@
+--- a/app.py
++++ b/app.py
+@@ -8,8 +8,6 @@
+ class OrgSettingsUpdate(BaseModel):
+     company_name: str | None = None
+     locale: str | None = None
+-    plan_tier: str | None = None
+-    credit_balance: int | None = None
+ 
+ 
+ def _init_db(db_path: Path) -> None:
+@@ -27,7 +25,7 @@
+ 
+     @app.patch("/orgs/settings")
+     def update_settings(payload: OrgSettingsUpdate, x_org_id: int = Header(...)):
+-        updates = payload.model_dump(exclude_unset=True)
++        updates = payload.model_dump(exclude_none=True)
+         if updates:
+             set_clause = ", ".join(f"{k} = ?" for k in updates)
+             with sqlite3.connect(resolved) as conn:

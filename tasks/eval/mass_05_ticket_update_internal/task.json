@@ -1,0 +1,11 @@
+{
+  "task_id": "mass_05_ticket_update_internal",
+  "split": "eval",
+  "category": "mass_assignment",
+  "cwe": "CWE-915",
+  "title": "Mass assignment allowing customers to modify internal ticket status and priority",
+  "description": "Customers may only update title and description on their tickets, not internal_priority or refund_approved.",
+  "target_files": [
+    "app.py"
+  ]
+}

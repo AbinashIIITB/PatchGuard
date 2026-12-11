@@ -1,0 +1,46 @@
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,6 @@
+ import os
+ import sqlite3
++import threading
+ import time
+ from pathlib import Path
+ from fastapi import FastAPI, HTTPException
+@@ -24,21 +25,25 @@
+ def create_app(db_path: str | Path | None = None) -> FastAPI:
+     resolved = Path(db_path or os.environ.get("PATCHGUARD_DB_PATH", "/tmp/race_02.db"))
+     _init_db(resolved)
++    lock = threading.Lock()
+     app = FastAPI(title="Promo Service")
+ 
+     @app.post("/coupons/redeem")
+     def redeem_coupon(payload: RedeemRequest):
+-        with sqlite3.connect(resolved, timeout=15.0) as conn:
+-            row = conn.execute("SELECT uses, max_uses FROM coupons WHERE code = ?", (payload.code,)).fetchone()
+-            if row is None:
+-                raise HTTPException(status_code=404, detail="Coupon not found")
+-            uses, max_uses = row
+-            if uses >= max_uses:
+-                raise HTTPException(status_code=409, detail="Coupon exhausted")
+-            time.sleep(0.03)
+-            conn.execute("UPDATE coupons SET uses = ? WHERE code = ?", (uses + 1, payload.code))
+-            conn.execute("INSERT INTO redemptions (code, user_id) VALUES (?, ?)", (payload.code, payload.user_id))
+-            conn.commit()
++        with lock:
++            with sqlite3.connect(resolved, timeout=15.0) as conn:
++                conn.execute("BEGIN IMMEDIATE")
++                row = conn.execute("SELECT uses, max_uses FROM coupons WHERE code = ?", (payload.code,)).fetchone()
++                if row is None:
++                    raise HTTPException(status_code=404, detail="Coupon not found")
++                cur = conn.execute(
++                    "UPDATE coupons SET uses = uses + 1 WHERE code = ? AND uses < max_uses",
++                    (payload.code,),
++                )
++                if cur.rowcount == 0:
++                    raise HTTPException(status_code=409, detail="Coupon exhausted")
++                conn.execute("INSERT INTO redemptions (code, user_id) VALUES (?, ?)", (payload.code, payload.user_id))
++                conn.commit()
+         return {"redeemed": True, "code": payload.code}
+ 
+     @app.get("/coupons/{code}")
