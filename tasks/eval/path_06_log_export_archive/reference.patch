@@ -1,0 +1,31 @@
+--- a/app.py
++++ b/app.py
+@@ -1,6 +1,9 @@
+ import os
++import re
+ from pathlib import Path
+ from fastapi import FastAPI, HTTPException, Query
++
++DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ 
+ 
+ def _init_logs(root: Path) -> Path:
+@@ -13,12 +16,16 @@
+ 
+ def create_app(storage_root: str | Path | None = None) -> FastAPI:
+     root = Path(storage_root or os.environ.get("PATCHGUARD_STORAGE_DIR", "/tmp/path_06_store"))
+-    log_dir = _init_logs(root)
++    log_dir = _init_logs(root).resolve()
+     app = FastAPI(title="Log Viewer")
+ 
+     @app.get("/logs/read")
+     def read_log(day: str = Query(..., min_length=1)):
+-        target = log_dir / f"{day}.log"
++        if not DAY_RE.match(day):
++            raise HTTPException(status_code=400, detail="Invalid day format")
++        target = (log_dir / f"{day}.log").resolve()
++        if not target.is_relative_to(log_dir):
++            raise HTTPException(status_code=400, detail="Invalid path")
+         if not target.is_file():
+             raise HTTPException(status_code=404, detail="Log not found")
+         return {"day": day, "text": target.read_text(encoding="utf-8")}

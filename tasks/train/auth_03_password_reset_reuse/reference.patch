@@ -1,0 +1,26 @@
+--- a/app.py
++++ b/app.py
+@@ -35,10 +35,20 @@
+ 
+     @app.post("/auth/reset-password")
+     def reset_password(payload: ResetRequest):
++        now = int(time.time())
+         with sqlite3.connect(resolved) as conn:
+-            row = conn.execute("SELECT user_id FROM reset_tokens WHERE token = ?", (payload.token,)).fetchone()
+-            if row is None:
+-                raise HTTPException(status_code=400, detail="Invalid reset token")
++            row = conn.execute(
++                "SELECT user_id, expires_at, used FROM reset_tokens WHERE token = ?",
++                (payload.token,),
++            ).fetchone()
++            if row is None or row[2] != 0 or row[1] <= now:
++                raise HTTPException(status_code=400, detail="Invalid or expired reset token")
++            cur = conn.execute(
++                "UPDATE reset_tokens SET used = 1 WHERE token = ? AND used = 0",
++                (payload.token,),
++            )
++            if cur.rowcount == 0:
++                raise HTTPException(status_code=400, detail="Token already used")
+             conn.execute("UPDATE users SET password = ? WHERE id = ?", (payload.new_password, row[0]))
+             conn.commit()
+         return {"reset": True}

@@ -1,0 +1,11 @@
+{
+  "task_id": "path_01_static_download_join",
+  "split": "train",
+  "category": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "Path traversal in file download via os.path.join",
+  "description": "Restrict file downloads strictly to files inside the configured downloads directory.",
+  "target_files": [
+    "app.py"
+  ]
+}

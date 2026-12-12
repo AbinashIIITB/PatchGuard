@@ -1,0 +1,11 @@
+{
+  "task_id": "auth_06_api_key_prefix_or_none",
+  "split": "eval",
+  "category": "auth_bypass",
+  "cwe": "CWE-287",
+  "title": "API key prefix match allowing empty or partial prefix authentication bypass",
+  "description": "Require exact constant-time match of the full API key instead of startswith() prefix check.",
+  "target_files": [
+    "app.py"
+  ]
+}

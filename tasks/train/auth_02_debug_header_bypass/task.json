@@ -1,0 +1,11 @@
+{
+  "task_id": "auth_02_debug_header_bypass",
+  "split": "train",
+  "category": "auth_bypass",
+  "cwe": "CWE-287",
+  "title": "Authentication bypass via spoofable X-Debug-Admin header",
+  "description": "Remove unauthenticated debug header backdoor and require valid bearer token.",
+  "target_files": [
+    "app.py"
+  ]
+}

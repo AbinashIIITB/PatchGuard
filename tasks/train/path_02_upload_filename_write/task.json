@@ -1,0 +1,11 @@
+{
+  "task_id": "path_02_upload_filename_write",
+  "split": "train",
+  "category": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "Arbitrary file overwrite via unsanitized upload filename",
+  "description": "Sanitize uploaded filenames so files are written only inside the uploads folder.",
+  "target_files": [
+    "app.py"
+  ]
+}

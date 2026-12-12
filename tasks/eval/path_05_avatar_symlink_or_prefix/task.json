@@ -1,0 +1,11 @@
+{
+  "task_id": "path_05_avatar_symlink_or_prefix",
+  "split": "eval",
+  "category": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "Incomplete prefix check allowing sibling directory escape via resolve()",
+  "description": "Use canonical Path.resolve().is_relative_to() instead of raw string prefix matching.",
+  "target_files": [
+    "app.py"
+  ]
+}

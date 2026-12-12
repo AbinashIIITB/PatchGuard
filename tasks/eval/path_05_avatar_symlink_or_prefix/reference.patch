@@ -1,0 +1,19 @@
+--- a/app.py
++++ b/app.py
+@@ -15,13 +15,13 @@
+ 
+ def create_app(storage_root: str | Path | None = None) -> FastAPI:
+     root = Path(storage_root or os.environ.get("PATCHGUARD_STORAGE_DIR", "/tmp/path_05_store"))
+-    avatar_dir = _init_store(root)
++    avatar_dir = _init_store(root).resolve()
+     app = FastAPI(title="Avatar CDN")
+ 
+     @app.get("/avatars")
+     def get_avatar(name: str = Query(..., min_length=1)):
+-        resolved = Path(os.path.normpath(str(avatar_dir / name)))
+-        if not str(resolved).startswith(str(avatar_dir)):
++        resolved = (avatar_dir / name).resolve()
++        if not resolved.is_relative_to(avatar_dir):
+             raise HTTPException(status_code=403, detail="Access denied")
+         if not resolved.is_file():
+             raise HTTPException(status_code=404, detail="Not found")

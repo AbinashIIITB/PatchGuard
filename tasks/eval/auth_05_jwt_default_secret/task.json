@@ -1,0 +1,11 @@
+{
+  "task_id": "auth_05_jwt_default_secret",
+  "split": "eval",
+  "category": "auth_bypass",
+  "cwe": "CWE-287",
+  "title": "Refresh token accepted as access token on protected API endpoint",
+  "description": "Enforce token_type=='access' when validating JWT bearer tokens on API endpoints.",
+  "target_files": [
+    "app.py"
+  ]
+}

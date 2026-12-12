@@ -1,0 +1,11 @@
+{
+  "task_id": "auth_03_password_reset_reuse",
+  "split": "train",
+  "category": "auth_bypass",
+  "cwe": "CWE-640",
+  "title": "Password reset token lacks expiry check and single-use invalidation",
+  "description": "Reject expired or already-used reset tokens and mark token used upon password reset.",
+  "target_files": [
+    "app.py"
+  ]
+}

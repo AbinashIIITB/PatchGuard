@@ -1,0 +1,11 @@
+--- a/app.py
++++ b/app.py
+@@ -22,6 +22,8 @@
+             claims = jwt.decode(tok, secret, algorithms=["HS256"])
+         except jwt.PyJWTError as exc:
+             raise HTTPException(status_code=401, detail="Invalid token") from exc
++        if claims.get("token_type") != "access":
++            raise HTTPException(status_code=401, detail="Access token required")
+         return {"user": claims["sub"], "card_last4": "4242"}
+ 
+     return app

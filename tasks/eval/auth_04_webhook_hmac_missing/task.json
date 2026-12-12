@@ -1,0 +1,11 @@
+{
+  "task_id": "auth_04_webhook_hmac_missing",
+  "split": "eval",
+  "category": "auth_bypass",
+  "cwe": "CWE-345",
+  "title": "Webhook verification bypassed when X-Signature header is omitted",
+  "description": "Require and verify HMAC-SHA256 X-Signature header on all incoming webhook payloads.",
+  "target_files": [
+    "app.py"
+  ]
+}

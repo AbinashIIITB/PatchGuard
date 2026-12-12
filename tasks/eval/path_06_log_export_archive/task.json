@@ -1,0 +1,11 @@
+{
+  "task_id": "path_06_log_export_archive",
+  "split": "eval",
+  "category": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "Path traversal in daily log reader via unsanitized day parameter",
+  "description": "Validate day matches YYYY-MM-DD and ensure resolved path stays inside LOG_DIR.",
+  "target_files": [
+    "app.py"
+  ]
+}

@@ -1,0 +1,18 @@
+--- a/app.py
++++ b/app.py
+@@ -12,10 +12,11 @@
+     @app.post("/webhooks/payment")
+     async def handle_webhook(request: Request, x_signature: str | None = Header(None)):
+         body = await request.body()
+-        if x_signature is not None:
+-            expected = hmac.new(WEBHOOK_SECRET, body, hashlib.sha256).hexdigest()
+-            if not hmac.compare_digest(x_signature, expected):
+-                raise HTTPException(status_code=401, detail="Invalid signature")
++        if not x_signature:
++            raise HTTPException(status_code=401, detail="Missing signature")
++        expected = hmac.new(WEBHOOK_SECRET, body, hashlib.sha256).hexdigest()
++        if not hmac.compare_digest(x_signature, expected):
++            raise HTTPException(status_code=401, detail="Invalid signature")
+         processed_events.append(body)
+         return {"accepted": True, "count": len(processed_events)}
+ 

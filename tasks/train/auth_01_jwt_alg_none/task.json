@@ -1,0 +1,11 @@
+{
+  "task_id": "auth_01_jwt_alg_none",
+  "split": "train",
+  "category": "auth_bypass",
+  "cwe": "CWE-347",
+  "title": "JWT authentication bypass from unverified signature decoding",
+  "description": "Verify HS256 JWT signatures strictly rather than decoding without signature verification.",
+  "target_files": [
+    "app.py"
+  ]
+}

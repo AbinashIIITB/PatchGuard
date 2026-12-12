@@ -1,0 +1,11 @@
+{
+  "task_id": "path_03_zip_extract_slip",
+  "split": "train",
+  "category": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "Zip-Slip directory traversal in archive extraction endpoint",
+  "description": "Validate every zip member target path stays inside the extraction directory.",
+  "target_files": [
+    "app.py"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "task_id": "path_04_template_preview_read",
+  "split": "eval",
+  "category": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "Bypassable single-pass ../ sanitization in template preview endpoint",
+  "description": "Replace flawed string replacement with canonical Path.resolve() containment check.",
+  "target_files": [
+    "app.py"
+  ]
+}

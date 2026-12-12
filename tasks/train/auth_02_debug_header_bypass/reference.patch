@@ -1,0 +1,13 @@
+--- a/app.py
++++ b/app.py
+@@ -10,10 +10,7 @@
+     @app.get("/admin/audit-logs")
+     def get_audit_logs(
+         authorization: str | None = Header(None),
+-        x_debug_admin: str | None = Header(None),
+     ):
+-        if x_debug_admin == "true":
+-            return {"logs": ["transfer_approved:$50000", "key_rotated"]}
+         if not authorization or not authorization.startswith("Bearer "):
+             raise HTTPException(status_code=401, detail="Unauthorized")
+         token = authorization.removeprefix("Bearer ").strip()

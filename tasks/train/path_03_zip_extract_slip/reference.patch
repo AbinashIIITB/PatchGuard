@@ -1,0 +1,37 @@
+--- a/app.py
++++ b/app.py
+@@ -7,7 +7,7 @@
+ 
+ def create_app(storage_root: str | Path | None = None) -> FastAPI:
+     root = Path(storage_root or os.environ.get("PATCHGUARD_STORAGE_DIR", "/tmp/path_03_store"))
+-    extract_dir = root / "extracted"
++    extract_dir = (root / "extracted").resolve()
+     extract_dir.mkdir(parents=True, exist_ok=True)
+     app = FastAPI(title="Archive Extractor")
+ 
+@@ -16,11 +16,22 @@
+         raw = await archive.read()
+         try:
+             with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+-                names = zf.namelist()
+-                zf.extractall(extract_dir)
++                extracted_names: list[str] = []
++                for info in zf.infolist():
++                    target = (extract_dir / info.filename).resolve()
++                    if not target.is_relative_to(extract_dir):
++                        raise HTTPException(status_code=400, detail="Unsafe path inside zip archive")
++                for info in zf.infolist():
++                    target = (extract_dir / info.filename).resolve()
++                    if info.is_dir():
++                        target.mkdir(parents=True, exist_ok=True)
++                    else:
++                        target.parent.mkdir(parents=True, exist_ok=True)
++                        target.write_bytes(zf.read(info.filename))
++                        extracted_names.append(info.filename)
+         except zipfile.BadZipFile as exc:
+             raise HTTPException(status_code=400, detail="Invalid zip") from exc
+-        return {"extracted": names}
++        return {"extracted": extracted_names}
+ 
+     return app
+ 
