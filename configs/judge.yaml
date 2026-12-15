@@ -1,0 +1,7 @@
+# Judge Configuration
+model: gpt-4o-mini
+provider: openai
+temperature: 0.0
+max_tokens: 800
+min_rubric_score: 4.0
+timeout_seconds: 45
