@@ -1,0 +1,11 @@
+# Rejection-Sampled Dataset Factory (RFT) Configuration
+split: train
+teacher_model: gpt-4o
+teacher_provider: openai
+candidates_per_task: 8
+max_repair_turns: 3
+temperature: 0.7
+min_rubric_score: 4.0
+output_jsonl: data/rft/verified_patches.jsonl
+trajectories_jsonl: data/rft/all_trajectories.jsonl
+concurrency: 4
