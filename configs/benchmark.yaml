@@ -1,0 +1,24 @@
+# 3-Way Held-Out Evaluation Benchmark Config
+split: eval
+output_markdown: data/benchmarks/results.md
+output_json: data/benchmarks/results.json
+max_repair_turns: 1
+temperature: 0.0
+
+models:
+  - name: Base Qwen2.5-Coder-7B (vLLM)
+    provider: openai_compat
+    model_id: Qwen/Qwen2.5-Coder-7B-Instruct
+    base_url: http://127.0.0.1:8000/v1
+    gpu_hourly_usd: 0.79
+  - name: PatchGuard-7B QLoRA (vLLM)
+    provider: openai_compat
+    model_id: merged_model/patchguard-qwen25-coder-7b
+    base_url: http://127.0.0.1:8001/v1
+    gpu_hourly_usd: 0.79
+  - name: Frontier API (GPT-4o)
+    provider: openai
+    model_id: gpt-4o
+    base_url: https://api.openai.com/v1
+    input_cost_per_1m: 2.50
+    output_cost_per_1m: 10.00
